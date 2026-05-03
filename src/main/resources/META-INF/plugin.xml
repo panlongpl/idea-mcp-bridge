@@ -1,0 +1,27 @@
+<idea-plugin>
+    <id>com.bytedance.idea-mcp-bridge</id>
+    <name>IDEA MCP Bridge</name>
+    <vendor>ByteDance</vendor>
+
+    <description><![CDATA[
+        <p>IDEA MCP Bridge exposes a local MCP/HTTP endpoint for AI coding tools that need live context from IntelliJ IDEA.</p>
+        <p>It can report project syntax problems, run build-level diagnostics, start and stop Debug sessions, and return concise debug status/output for delayed startup failures.</p>
+        <p>The service listens on <code>127.0.0.1:39397</code> after an IntelliJ project is opened.</p>
+        <p>Configure MCP clients with HTTP endpoint <code>http://127.0.0.1:39397/mcp</code>. The <code>idea.debug.start</code> tool uses the run configuration currently selected in IntelliJ IDEA when called with empty arguments.</p>
+    ]]></description>
+
+    <change-notes><![CDATA[
+        <ul>
+            <li>Added MCP tools for project problem collection and build diagnostics.</li>
+            <li>Added Debug start, session listing, status, filtered output, and stop-all tools.</li>
+            <li>Changed default problem scanning to code source files only.</li>
+        </ul>
+    ]]></change-notes>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.java</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <postStartupActivity implementation="com.example.ideaproblemsmcp.IdeaProblemsStartupActivity"/>
+    </extensions>
+</idea-plugin>

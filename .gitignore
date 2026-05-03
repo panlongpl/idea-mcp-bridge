@@ -1,0 +1,9 @@
+.gradle/
+build/
+out/
+.idea/
+*.iml
+.intellijPlatform/
+.kotlin/
+log/
+*.log
