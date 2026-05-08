@@ -44,7 +44,7 @@ object McpEndpoint {
                   "tools": [
                     {
                       "name": "idea.get_problems",
-                      "description": "Return IntelliJ IDEA errors. By default this scans all project source files for PSI syntax errors. Set scope to openFiles for current editor highlighting errors, or build to run project make and return compiler diagnostics.",
+                      "description": "Return IntelliJ IDEA errors. By default this runs project make and returns compiler diagnostics. Set scope to openFiles for current editor highlighting errors, or project to scan source files for PSI syntax errors.",
                       "inputSchema": {
                         "type": "object",
                         "properties": {
@@ -55,7 +55,7 @@ object McpEndpoint {
                           "scope": {
                             "type": "string",
                             "enum": ["openFiles", "project", "build"],
-                            "description": "project scans all project source files for syntax errors. openFiles returns current editor highlighting errors only. build runs project make and returns compiler diagnostics."
+                            "description": "build runs project make and returns compiler diagnostics. openFiles returns current editor highlighting errors only. project scans source files for PSI syntax errors."
                           }
                         },
                         "additionalProperties": false
@@ -206,8 +206,8 @@ object McpEndpoint {
                 val scope = JsonRpc.extractStringField(request, "scope")
                 val problems = when (scope) {
                     "openFiles" -> ProblemCollector.collectProblems(project)
-                    "build" -> ProblemCollector.collectBuildProblems(project)
-                    else -> ProblemCollector.collectProjectProblems(project)
+                    "project" -> ProblemCollector.collectProjectProblems(project)
+                    else -> ProblemCollector.collectBuildProblems(project)
                 }
                 JsonUtil.problems(problems)
             }

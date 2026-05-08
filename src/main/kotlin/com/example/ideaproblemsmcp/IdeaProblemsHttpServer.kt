@@ -42,8 +42,8 @@ object IdeaProblemsHttpServer {
                 val scope = exchange.queryParams()["scope"]
                 val problems = when (scope) {
                     "openFiles" -> ProblemCollector.collectProblems(project)
-                    "build" -> ProblemCollector.collectBuildProblems(project)
-                    else -> ProblemCollector.collectProjectProblems(project)
+                    "project" -> ProblemCollector.collectProjectProblems(project)
+                    else -> ProblemCollector.collectBuildProblems(project)
                 }
                 exchange.respondJson(200, JsonUtil.problems(problems))
             }

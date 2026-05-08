@@ -28,6 +28,7 @@ curl http://127.0.0.1:39397/projects
 curl http://127.0.0.1:39397/open-files
 curl http://127.0.0.1:39397/problems
 curl "http://127.0.0.1:39397/problems?scope=openFiles"
+curl "http://127.0.0.1:39397/problems?scope=project"
 curl "http://127.0.0.1:39397/problems?scope=build"
 curl http://127.0.0.1:39397/debug/configurations
 curl http://127.0.0.1:39397/debug/sessions
@@ -44,9 +45,9 @@ If multiple projects are open, select one by path:
 curl "http://127.0.0.1:39397/problems?projectPath=/absolute/project/path"
 ```
 
-By default, `/problems` scans code source files for PSI syntax errors.
+By default, `/problems` runs project make and returns compiler diagnostics.
 Use `scope=openFiles` to return current editor highlighting errors only.
-Use `scope=build` to run project make and return compiler diagnostics.
+Use `scope=project` to scan code source files for PSI syntax errors.
 
 ## MCP
 
@@ -113,9 +114,9 @@ Optionally pass `waitSeconds` to wait for a debug session to appear:
 
 ## Current Scope
 
-`/problems` returns PSI syntax errors for code source files by default.
+`/problems` runs project make and returns compiler errors and warnings by default. This is slower, but can catch unresolved classes, missing imports, and type errors.
 `/problems?scope=openFiles` returns IDEA highlighting errors for files currently open in the editor.
-`/problems?scope=build` runs project make and returns compiler errors and warnings. This is slower, but can catch unresolved classes, missing imports, and type errors.
+`/problems?scope=project` scans code source files for PSI syntax errors.
 
 Debug tools use IntelliJ run configurations. `idea.debug.start` uses the currently selected run configuration unless `configurationName` is provided. It returns a stable `requestId` and `sessionId`. Use `idea.debug.status` and `idea.debug.output` to inspect delayed failures. `idea.debug.output` defaults to error-related excerpts; set `mode=raw` to retrieve trailing raw console output.
 
