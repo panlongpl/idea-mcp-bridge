@@ -99,6 +99,51 @@ object JsonUtil {
         )
     }
 
+    fun debugBreakpoint(result: DebugBreakpointResult): String {
+        return obj(
+            "ok" to result.ok.toString(),
+            "message" to string(result.message),
+            "file" to nullableString(result.file),
+            "line" to nullableNumber(result.line),
+            "breakpointType" to nullableString(result.breakpointType)
+        )
+    }
+
+    fun debugBreakpoints(result: DebugBreakpointsResult): String {
+        return obj(
+            "ok" to result.ok.toString(),
+            "message" to string(result.message),
+            "count" to result.count.toString(),
+            "breakpoints" to array(result.breakpoints) { breakpoint ->
+                obj(
+                    "type" to string(breakpoint.type),
+                    "enabled" to breakpoint.enabled.toString(),
+                    "file" to nullableString(breakpoint.file),
+                    "line" to nullableNumber(breakpoint.line),
+                    "suspendPolicy" to nullableString(breakpoint.suspendPolicy)
+                )
+            }
+        )
+    }
+
+    fun debugVariables(result: DebugVariablesResult): String {
+        return obj(
+            "ok" to result.ok.toString(),
+            "state" to string(result.state),
+            "message" to string(result.message),
+            "sessionId" to nullableString(result.sessionId),
+            "position" to nullableString(result.position),
+            "variables" to array(result.variables) { variable ->
+                obj(
+                    "name" to string(variable.name),
+                    "type" to nullableString(variable.type),
+                    "value" to nullableString(variable.value),
+                    "hasChildren" to variable.hasChildren.toString()
+                )
+            }
+        )
+    }
+
     fun error(message: String): String = obj("error" to string(message))
 
     fun quote(value: String): String = string(value)

@@ -93,6 +93,58 @@ object IdeaProblemsHttpServer {
                 exchange.respondJson(200, JsonUtil.debugOutput(DebugController.output(project, params["requestId"], params["sessionId"], params["maxChars"]?.toIntOrNull(), params["mode"])))
             }
         }
+        httpServer.createContext("/debug/breakpoint/add") { exchange ->
+            val project = resolveProject(exchange)
+            if (project == null) {
+                exchange.respondJson(404, JsonUtil.error("No open IntelliJ project found"))
+            } else {
+                val params = exchange.queryParams()
+                exchange.respondJson(200, JsonUtil.debugBreakpoint(DebugController.addLineBreakpoint(project, params["file"], params["line"]?.toIntOrNull())))
+            }
+        }
+        httpServer.createContext("/debug/breakpoint/remove") { exchange ->
+            val project = resolveProject(exchange)
+            if (project == null) {
+                exchange.respondJson(404, JsonUtil.error("No open IntelliJ project found"))
+            } else {
+                val params = exchange.queryParams()
+                exchange.respondJson(200, JsonUtil.debugBreakpoint(DebugController.removeLineBreakpoint(project, params["file"], params["line"]?.toIntOrNull())))
+            }
+        }
+        httpServer.createContext("/debug/breakpoints") { exchange ->
+            val project = resolveProject(exchange)
+            if (project == null) {
+                exchange.respondJson(404, JsonUtil.error("No open IntelliJ project found"))
+            } else {
+                exchange.respondJson(200, JsonUtil.debugBreakpoints(DebugController.breakpoints(project)))
+            }
+        }
+        httpServer.createContext("/debug/breakpoints/remove-all") { exchange ->
+            val project = resolveProject(exchange)
+            if (project == null) {
+                exchange.respondJson(404, JsonUtil.error("No open IntelliJ project found"))
+            } else {
+                exchange.respondJson(200, JsonUtil.debugBreakpoints(DebugController.removeAllBreakpoints(project)))
+            }
+        }
+        httpServer.createContext("/debug/variables") { exchange ->
+            val project = resolveProject(exchange)
+            if (project == null) {
+                exchange.respondJson(404, JsonUtil.error("No open IntelliJ project found"))
+            } else {
+                val params = exchange.queryParams()
+                exchange.respondJson(200, JsonUtil.debugVariables(DebugController.variables(project, params["sessionId"], params["timeoutMs"]?.toIntOrNull())))
+            }
+        }
+        httpServer.createContext("/debug/resume") { exchange ->
+            val project = resolveProject(exchange)
+            if (project == null) {
+                exchange.respondJson(404, JsonUtil.error("No open IntelliJ project found"))
+            } else {
+                val params = exchange.queryParams()
+                exchange.respondJson(200, JsonUtil.debugAction(DebugController.resume(project, params["requestId"], params["sessionId"])))
+            }
+        }
         httpServer.createContext("/debug/stop-all") { exchange ->
             val project = resolveProject(exchange)
             if (project == null) {

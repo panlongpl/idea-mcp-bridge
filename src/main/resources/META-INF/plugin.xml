@@ -5,8 +5,9 @@
 
     <description><![CDATA[
         <p>IDEA MCP Bridge exposes a local MCP/HTTP endpoint for AI coding tools that need live context from IntelliJ IDEA.</p>
-        <p>It can report project syntax problems, run build-level diagnostics, start and stop Debug sessions, and return concise debug status/output for delayed startup failures.</p>
+        <p>It can report project syntax problems, run build-level diagnostics, start and stop Debug sessions, set/list/remove line breakpoints, clear breakpoints, and read current stack-frame variables after a debug session is suspended.</p>
         <p>The service listens on <code>127.0.0.1:39397</code> after an IntelliJ project is opened.</p>
+        <p>Requires IntelliJ IDEA 2024.3 or 2025.1, compatible with IDE build range <code>243</code> to <code>251.*</code>. This package targets IntelliJ IDEA with the Java plugin.</p>
         <p>Configure MCP clients with HTTP endpoint <code>http://127.0.0.1:39397/mcp</code>. The <code>idea.debug.start</code> tool uses the run configuration currently selected in IntelliJ IDEA when called with empty arguments.</p>
     ]]></description>
 
@@ -14,6 +15,7 @@
         <ul>
             <li>Added MCP tools for project problem collection and build diagnostics.</li>
             <li>Added Debug start, session listing, status, filtered output, and stop-all tools.</li>
+            <li>Added Debug breakpoint add/list/remove/remove-all tools and current stack-frame variable inspection.</li>
             <li>Changed default problem scanning to code source files only.</li>
         </ul>
     ]]></change-notes>

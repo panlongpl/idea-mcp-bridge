@@ -5,25 +5,28 @@ import java.nio.charset.StandardCharsets
 
 object McpEndpoint {
     fun handle(exchange: HttpExchange) {
-        if (exchange.requestMethod.equals("OPTIONS", ignoreCase = true)) {
-            exchange.respondJson(204, "")
-            return
-        }
-        if (!exchange.requestMethod.equals("POST", ignoreCase = true)) {
-            exchange.respondJson(405, JsonUtil.error("MCP endpoint only supports POST"))
-            return
-        }
+        var request = ""
+        var id = "null"
+        try {
+            if (exchange.requestMethod.equals("OPTIONS", ignoreCase = true)) {
+                exchange.respondJson(204, "")
+                return
+            }
+            if (!exchange.requestMethod.equals("POST", ignoreCase = true)) {
+                exchange.respondJson(405, JsonUtil.error("MCP endpoint only supports POST"))
+                return
+            }
 
-        val request = exchange.requestBody.use { input ->
-            input.readBytes().toString(StandardCharsets.UTF_8)
-        }
-        val id = JsonRpc.extractId(request)
-        val method = JsonRpc.extractStringField(request, "method")
+            request = exchange.requestBody.use { input ->
+                input.readBytes().toString(StandardCharsets.UTF_8)
+            }
+            id = JsonRpc.extractId(request)
+            val method = JsonRpc.extractStringField(request, "method")
 
-        val response = when (method) {
-            "initialize" -> JsonRpc.result(
-                id,
-                """
+            val response = when (method) {
+                "initialize" -> JsonRpc.result(
+                    id,
+                    """
                 {
                   "protocolVersion": "2024-11-05",
                   "capabilities": {
@@ -35,11 +38,11 @@ object McpEndpoint {
                   }
                 }
                 """.trimIndent()
-            )
+                )
 
-            "tools/list" -> JsonRpc.result(
-                id,
-                """
+                "tools/list" -> JsonRpc.result(
+                    id,
+                    """
                 {
                   "tools": [
                     {
@@ -165,6 +168,124 @@ object McpEndpoint {
                       }
                     },
                     {
+                      "name": "idea.debug.breakpoint.add",
+                      "description": "Add an IntelliJ line breakpoint at a 1-based file line.",
+                      "inputSchema": {
+                        "type": "object",
+                        "properties": {
+                          "projectPath": {
+                            "type": "string",
+                            "description": "Optional IntelliJ project base path or project name."
+                          },
+                          "file": {
+                            "type": "string",
+                            "description": "Absolute local file path."
+                          },
+                          "line": {
+                            "type": "integer",
+                            "description": "1-based source line number."
+                          }
+                        },
+                        "required": ["file", "line"],
+                        "additionalProperties": false
+                      }
+                    },
+                    {
+                      "name": "idea.debug.breakpoint.remove",
+                      "description": "Remove IntelliJ line breakpoint(s) at a 1-based file line.",
+                      "inputSchema": {
+                        "type": "object",
+                        "properties": {
+                          "projectPath": {
+                            "type": "string",
+                            "description": "Optional IntelliJ project base path or project name."
+                          },
+                          "file": {
+                            "type": "string",
+                            "description": "Absolute local file path."
+                          },
+                          "line": {
+                            "type": "integer",
+                            "description": "1-based source line number."
+                          }
+                        },
+                        "required": ["file", "line"],
+                        "additionalProperties": false
+                      }
+                    },
+                    {
+                      "name": "idea.debug.breakpoints.list",
+                      "description": "List all non-default IntelliJ breakpoints in the project.",
+                      "inputSchema": {
+                        "type": "object",
+                        "properties": {
+                          "projectPath": {
+                            "type": "string",
+                            "description": "Optional IntelliJ project base path or project name."
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    },
+                    {
+                      "name": "idea.debug.breakpoints.remove_all",
+                      "description": "Remove all non-default IntelliJ breakpoints in the project and return the removed breakpoints.",
+                      "inputSchema": {
+                        "type": "object",
+                        "properties": {
+                          "projectPath": {
+                            "type": "string",
+                            "description": "Optional IntelliJ project base path or project name."
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    },
+                    {
+                      "name": "idea.debug.variables",
+                      "description": "Return current top-level variables from the selected or specified suspended IntelliJ debug session. The debug session must be paused at a breakpoint or manually paused.",
+                      "inputSchema": {
+                        "type": "object",
+                        "properties": {
+                          "projectPath": {
+                            "type": "string",
+                            "description": "Optional IntelliJ project base path or project name."
+                          },
+                          "sessionId": {
+                            "type": "string",
+                            "description": "Optional debug session id from idea.debug.sessions. If omitted, uses current debug session."
+                          },
+                          "timeoutMs": {
+                            "type": "integer",
+                            "description": "Optional variable collection timeout in milliseconds. Defaults to 3000."
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    },
+                    {
+                      "name": "idea.debug.resume",
+                      "description": "Resume a suspended IntelliJ debug session after it stops at a breakpoint or manual pause.",
+                      "inputSchema": {
+                        "type": "object",
+                        "properties": {
+                          "projectPath": {
+                            "type": "string",
+                            "description": "Optional IntelliJ project base path or project name."
+                          },
+                          "requestId": {
+                            "type": "string",
+                            "description": "Optional debug request id returned by idea.debug.start."
+                          },
+                          "sessionId": {
+                            "type": "string",
+                            "description": "Optional debug session id from idea.debug.sessions. If omitted, uses current debug session."
+                          }
+                        },
+                        "additionalProperties": false
+                      }
+                    },
+                    {
                       "name": "idea.debug.stop_all",
                       "description": "Request termination of all running IntelliJ debug sessions for the project.",
                       "inputSchema": {
@@ -181,17 +302,20 @@ object McpEndpoint {
                   ]
                 }
                 """.trimIndent()
-            )
+                )
 
-            "tools/call" -> handleToolCall(id, request)
-            "notifications/initialized" -> ""
-            else -> JsonRpc.error(id, -32601, "Unknown method: $method")
-        }
+                "tools/call" -> handleToolCall(id, request)
+                "notifications/initialized" -> ""
+                else -> JsonRpc.error(id, -32601, "Unknown method: $method")
+            }
 
-        if (response.isBlank()) {
-            exchange.respondJson(202, "{}")
-        } else {
-            exchange.respondJson(200, response)
+            if (response.isBlank()) {
+                exchange.respondJson(202, "{}")
+            } else {
+                exchange.respondJson(200, response)
+            }
+        } catch (t: Throwable) {
+            exchange.respondJson(200, JsonRpc.error(id, -32000, "MCP request failed: ${t.message ?: t.javaClass.simpleName}"))
         }
     }
 
@@ -232,6 +356,36 @@ object McpEndpoint {
                     JsonRpc.extractStringField(request, "sessionId"),
                     JsonRpc.extractIntField(request, "maxChars"),
                     JsonRpc.extractStringField(request, "mode")
+                )
+            )
+            "idea.debug.breakpoint.add" -> JsonUtil.debugBreakpoint(
+                DebugController.addLineBreakpoint(
+                    project,
+                    JsonRpc.extractStringField(request, "file"),
+                    JsonRpc.extractIntField(request, "line")
+                )
+            )
+            "idea.debug.breakpoint.remove" -> JsonUtil.debugBreakpoint(
+                DebugController.removeLineBreakpoint(
+                    project,
+                    JsonRpc.extractStringField(request, "file"),
+                    JsonRpc.extractIntField(request, "line")
+                )
+            )
+            "idea.debug.breakpoints.list" -> JsonUtil.debugBreakpoints(DebugController.breakpoints(project))
+            "idea.debug.breakpoints.remove_all" -> JsonUtil.debugBreakpoints(DebugController.removeAllBreakpoints(project))
+            "idea.debug.variables" -> JsonUtil.debugVariables(
+                DebugController.variables(
+                    project,
+                    JsonRpc.extractStringField(request, "sessionId"),
+                    JsonRpc.extractIntField(request, "timeoutMs")
+                )
+            )
+            "idea.debug.resume" -> JsonUtil.debugAction(
+                DebugController.resume(
+                    project,
+                    JsonRpc.extractStringField(request, "requestId"),
+                    JsonRpc.extractStringField(request, "sessionId")
                 )
             )
             "idea.debug.stop_all" -> JsonUtil.debugAction(DebugController.stopAll(project))

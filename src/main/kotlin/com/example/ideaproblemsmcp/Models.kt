@@ -69,3 +69,42 @@ data class DebugOutputResult(
     val mode: String = "errors",
     val truncated: Boolean = false
 )
+
+data class DebugBreakpointResult(
+    val ok: Boolean,
+    val message: String,
+    val file: String? = null,
+    val line: Int? = null,
+    val breakpointType: String? = null
+)
+
+data class DebugBreakpointInfo(
+    val type: String,
+    val enabled: Boolean,
+    val file: String?,
+    val line: Int?,
+    val suspendPolicy: String?
+)
+
+data class DebugBreakpointsResult(
+    val ok: Boolean,
+    val message: String,
+    val count: Int,
+    val breakpoints: List<DebugBreakpointInfo> = emptyList()
+)
+
+data class DebugVariableInfo(
+    val name: String,
+    val type: String?,
+    val value: String?,
+    val hasChildren: Boolean
+)
+
+data class DebugVariablesResult(
+    val ok: Boolean,
+    val state: String,
+    val message: String,
+    val sessionId: String? = null,
+    val position: String? = null,
+    val variables: List<DebugVariableInfo> = emptyList()
+)
